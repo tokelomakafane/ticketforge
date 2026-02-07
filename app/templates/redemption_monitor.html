@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-3">Live Redemption Monitor</h3>
+<p class="text-muted">This page refreshes counts automatically every 3 seconds.</p>
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle" id="monitorTable">
+    <thead>
+      <tr>
+        <th>Event</th>
+        <th>Redeemed</th>
+        <th>Total</th>
+        <th>Remaining</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+        <tr data-event-id="{{ e.id }}">
+          <td>{{ e.name }}</td>
+          <td class="redeemed">0</td>
+          <td class="total">0</td>
+          <td class="remaining">0</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+  async function refreshCounts() {
+    try {
+      const res = await fetch("/api/redemption-counts");
+      const data = await res.json();
+
+      const map = {};
+      for (const r of data) map[r.event_id] = r;
+
+      document.querySelectorAll("#monitorTable tbody tr").forEach(tr => {
+        const id = parseInt(tr.getAttribute("data-event-id"), 10);
+        const row = map[id] || { redeemed: 0, total: 0 };
+
+        const redeemed = row.redeemed || 0;
+        const total = row.total || 0;
+        const remaining = Math.max(total - redeemed, 0);
+
+        tr.querySelector(".redeemed").textContent = redeemed;
+        tr.querySelector(".total").textContent = total;
+        tr.querySelector(".remaining").textContent = remaining;
+      });
+    } catch (e) {
+      console.error("Failed to refresh counts", e);
+    }
+  }
+
+  refreshCounts();
+  setInterval(refreshCounts, 3000);
+</script>
+
+{% endblock %}

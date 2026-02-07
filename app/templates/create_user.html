@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Create User</h3>
+
+<form method="POST" class="card p-4 col-md-7">
+
+  <div class="mb-3">
+    <label class="form-label">Username</label>
+    <input name="username" class="form-control" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Email (used to send credentials)</label>
+    <input name="email" type="email" class="form-control" placeholder="name@example.com">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Role</label>
+    <select name="role" class="form-select">
+      <option value="event_organizer">Event Organizer</option>
+      <option value="super_admin">Super Admin</option>
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Password (leave blank to auto-generate)</label>
+    <input type="text" name="password" class="form-control">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Assign Events (organizer can manage these)</label>
+    <select name="event_ids" class="form-select" multiple size="6">
+      {% for e in events %}
+        <option value="{{ e.id }}">{{ e.name }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Hold Ctrl (Windows) or Cmd (Mac) to select multiple.</div>
+  </div>
+
+  <button class="btn btn-primary">Create User</button>
+
+</form>
+
+{% endblock %}

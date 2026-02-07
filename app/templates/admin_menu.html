@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Admin Menu</h3>
+
+<div class="d-grid gap-3 col-md-7">
+
+  <a href="{{ url_for('main.redemption_monitor') }}" class="btn btn-outline-primary">
+    Live Redemption Monitor
+  </a>
+
+  {% if current_user.role == "super_admin" %}
+    <a href="{{ url_for('main.create_user') }}" class="btn btn-primary">
+      Create User (Organizer / Admin)
+    </a>
+
+    <!-- ✅ NEW: Manage Users (Delete Event Organizers) -->
+    <a href="{{ url_for('main.manage_users') }}" class="btn btn-warning">
+      Manage Users (Delete Organizers)
+    </a>
+
+    <a href="{{ url_for('main.create_event') }}" class="btn btn-success">
+      Create Event
+    </a>
+
+    <a href="{{ url_for('main.audit_logs') }}" class="btn btn-outline-dark">
+      Activity Audit Logs
+    </a>
+
+    <form method="POST"
+          action="{{ url_for('main.delete_all_events') }}"
+          onsubmit="return confirm('Are you sure you want to delete ALL events?');">
+      <button class="btn btn-danger w-100">
+        Delete All Events
+      </button>
+    </form>
+  {% endif %}
+
+  <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+    Back to Dashboard
+  </a>
+
+  <a href="{{ url_for('main.logout') }}" class="btn btn-outline-secondary">
+    Logout
+  </a>
+
+</div>
+
+{% endblock %}

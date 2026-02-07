@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Manage Event Organizers</h2>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('main.admin_menu') }}">Back</a>
+  </div>
+
+  {% if organizers %}
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Assigned Events</th>
+            <th style="width: 160px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in organizers %}
+            <tr>
+              <td>{{ u.username }}</td>
+              <td>{{ u.email or "—" }}</td>
+              <td>{{ u.events.count() }}</td>
+              <td>
+                <form method="POST"
+                      action="{{ url_for('main.delete_user', user_id=u.id) }}"
+                      onsubmit="return confirm('Delete this organizer? This will also remove them from all events.');">
+                  <button class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted">No event organizers found.</p>
+  {% endif %}
+</div>
+
+{% endblock %}

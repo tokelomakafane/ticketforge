@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ event.name }} - Redeem | TicketForge</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- QR scanner lib -->
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode/minified/html5-qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --bg-default: #ff9f1c; /* orange */
+            --bg-success: #2ecc71; /* green */
+            --bg-already: #e74c3c; /* red */
+            --bg-error: #7f8c8d;   /* grey */
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--bg-default);
+            transition: background 0.25s ease;
+        }
+
+        .page-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .card-shell {
+            width: 100%;
+            max-width: 520px;
+            border-radius: 18px;
+            background: rgba(0, 0, 0, 0.70);
+            color: #fff;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+            padding: 18px;
+            position: relative;
+        }
+
+        #reader {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .torch-btn {
+            position: fixed;
+            top: 12px;
+            right: 12px;
+            z-index: 9999;
+            border-radius: 999px;
+            border: 0;
+            padding: 10px 14px;
+            font-weight: 700;
+            background: rgba(0,0,0,0.75);
+            color: #fff;
+        }
+
+        .torch-btn:disabled {
+            opacity: 0.5;
+        }
+
+        .btn-redeem {
+            width: 100%;
+            border-radius: 999px;
+            padding: 12px;
+            font-weight: 800;
+        }
+
+        .status {
+            margin-top: 10px;
+            min-height: 1.5em;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .small-muted {
+            color: rgba(255,255,255,0.75);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+<button id="torchButton" class="torch-btn" disabled>🔦 Torch</button>
+
+<div class="page-wrap">
+    <div class="card-shell">
+
+        <div class="mb-2">
+            <h5 class="mb-0">{{ event.name }}</h5>
+            {% if event.venue %}
+                <div class="small-muted">Venue: {{ event.venue }}</div>
+            {% endif %}
+        </div>
+
+        <div id="reader" class="mb-3"></div>
+
+        <div class="mb-2">
+            <label class="form-label mb-1">Scanned Ticket</label>
+            <input id="ticketInput" class="form-control" readonly placeholder="Scan QR or paste code">
+        </div>
+
+        <button id="redeemButton" class="btn btn-primary btn-redeem">Redeem Ticket</button>
+        <div id="statusMessage" class="status"></div>
+
+        <div class="small-muted mt-2">
+            Tip: For best results, use Chrome/Edge and allow camera permission.
+        </div>
+    </div>
+</div>
+
+<script>
+    const eventId = {{ event.id }};
+    const ticketInput = document.getElementById("ticketInput");
+    const redeemButton = document.getElementById("redeemButton");
+    const statusMessage = document.getElementById("statusMessage");
+    const torchButton = document.getElementById("torchButton");
+
+    let currentTrack = null;
+    let torchOn = false;
+
+    function setBg(state) {
+        if (state === "success") document.body.style.background = "var(--bg-success)";
+        else if (state === "already") document.body.style.background = "var(--bg-already)";
+        else if (state === "error") document.body.style.background = "var(--bg-error)";
+        else document.body.style.background = "var(--bg-default)";
+    }
+
+    function setStatus(text, state="default") {
+        statusMessage.textContent = text || "";
+        setBg(state);
+    }
+
+    setStatus("Scan a ticket QR code, then tap Redeem.", "default");
+
+    // ─────────────────────────────────────────
+    // Camera + QR
+    // ─────────────────────────────────────────
+    const html5QrCode = new Html5Qrcode("reader");
+
+    async function startScanner() {
+        try {
+            const cameras = await Html5Qrcode.getCameras();
+            if (!cameras || cameras.length === 0) {
+                setStatus("No camera found on this device.", "error");
+                return;
+            }
+
+            // Prefer back camera if available
+            const preferred = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
+
+            await html5QrCode.start(
+                preferred.id,
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                (decodedText) => {
+                    ticketInput.value = decodedText;
+                }
+            );
+
+            // Find the video track for torch support
+            const video = document.querySelector("#reader video");
+            if (video && video.srcObject) {
+                const tracks = video.srcObject.getVideoTracks();
+                if (tracks && tracks.length > 0) {
+                    currentTrack = tracks[0];
+                    torchButton.disabled = false;
+                }
+            }
+
+        } catch (e) {
+            console.error(e);
+            setStatus("Camera error. Allow permission and reload.", "error");
+        }
+    }
+
+    startScanner();
+
+    // Torch toggle
+    torchButton.addEventListener("click", async () => {
+        if (!currentTrack) return;
+        try {
+            torchOn = !torchOn;
+            await currentTrack.applyConstraints({ advanced: [{ torch: torchOn }] });
+            torchButton.textContent = torchOn ? "🔦 Torch OFF" : "🔦 Torch ON";
+        } catch (e) {
+            alert("Torch not supported on this device/browser.");
+        }
+    });
+
+    // ─────────────────────────────────────────
+    // Redeem
+    // ─────────────────────────────────────────
+    redeemButton.addEventListener("click", async () => {
+        const ticketId = (ticketInput.value || "").trim();
+        if (!ticketId) {
+            setStatus("No ticket scanned.", "error");
+            return;
+        }
+
+        redeemButton.disabled = true;
+        setStatus("Processing redemption...", "default");
+
+        try {
+            const resp = await fetch(`/api/events/${eventId}/redeem-ticket`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ ticket_id: ticketId })
+            });
+
+            const data = await resp.json().catch(() => ({}));
+
+            if (resp.ok) {
+                if (data.status === "success") {
+                    setStatus(data.message || "Ticket redeemed successfully.", "success");
+                } else if (data.status === "already_redeemed") {
+                    let when = "";
+                    if (data.redeemed_at) {
+                        when = ` (redeemed at ${new Date(data.redeemed_at).toLocaleString()})`;
+                    }
+                    setStatus((data.message || "Ticket already redeemed.") + when, "already");
+                } else {
+                    setStatus(data.message || "Unknown server response.", "error");
+                }
+            } else {
+                setStatus(data.message || "Server error.", "error");
+            }
+        } catch (err) {
+            console.error(err);
+            setStatus("Problem connecting to the server.", "error");
+        } finally {
+            redeemButton.disabled = false;
+            ticketInput.value = "";
+        }
+    });
+</script>
+
+</body>
+</html>

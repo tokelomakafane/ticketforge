@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Upcoming Events</h3>
+
+<div class="row">
+    {% for event in events %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ event.name }}</h5>
+
+                    {% if event.date %}
+                        <p class="card-text text-muted mb-1">
+                            {{ event.date.strftime('%A, %d %B %Y') }}
+                        </p>
+                    {% endif %}
+
+                    {% if event.venue %}
+                        <p class="card-text text-muted">
+                            {{ event.venue }}
+                        </p>
+                    {% endif %}
+
+                    <div class="mt-auto d-flex flex-wrap gap-2">
+                        <!-- Redeem always visible -->
+                        <a href="{{ url_for('main.redeem_page', event_id=event.id) }}"
+                           class="btn btn-success btn-sm"
+                           target="_blank" rel="noopener">
+                            Redeem
+                        </a>
+
+                        <!-- Optional: quick copy redeem link -->
+                        <button type="button"
+                                class="btn btn-outline-success btn-sm"
+                                onclick="navigator.clipboard.writeText('{{ request.host_url.rstrip('/') }}{{ url_for('main.redeem_page', event_id=event.id) }}'); alert('Redeem link copied!');">
+                            Copy Link
+                        </button>
+
+                        <!-- Manage only if allowed -->
+                        {% if can_manage[event.id] %}
+                            <a href="{{ url_for('main.event_detail', event_id=event.id) }}"
+                               class="btn btn-primary btn-sm">
+                                Manage
+                            </a>
+                        {% endif %}
+
+                        <!-- Delete only for super admin -->
+                        {% if can_delete[event.id] %}
+                            <form method="POST"
+                                  action="{{ url_for('main.delete_event', event_id=event.id) }}"
+                                  onsubmit="return confirm('Delete this event permanently?')">
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <p class="text-muted">No events available.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

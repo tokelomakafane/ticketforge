@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h3 class="mb-4">Create Event</h3>
+
+<form method="POST" class="card p-4 col-md-7">
+
+  <div class="mb-2">
+    <label class="form-label">Event Name</label>
+    <input name="name" class="form-control" required>
+  </div>
+
+  <div class="mb-2">
+    <label class="form-label">Venue</label>
+    <input name="venue" class="form-control">
+  </div>
+
+  <div class="mb-2">
+    <label class="form-label">Date & Time</label>
+    <input type="datetime-local" name="date" class="form-control">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Assign Organizers (multiple allowed)</label>
+    <select name="organizer_ids" class="form-select" multiple size="6">
+      {% for o in organizers %}
+        <option value="{{ o.id }}">{{ o.username }}</option>
+      {% endfor %}
+    </select>
+    <div class="form-text">Hold Ctrl/Cmd to select multiple organizers.</div>
+  </div>
+
+  <button class="btn btn-success">Create Event</button>
+
+</form>
+
+{% endblock %}
