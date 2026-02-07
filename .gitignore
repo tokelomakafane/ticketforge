@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment files (never commit secrets)
+.env
+.flaskenv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Database files (local dev)
+*.db
+instance/
+
+# Generated assets (will be re-created on the server)
+app/static/qr_codes/
+app/static/tickets/
+app/static/exports/
+static/qr_codes/
+static/tickets/
+static/exports/
+
+# Logs
+*.log
