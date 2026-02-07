@@ -24,11 +24,8 @@ Restart=on-failure
 RestartSec=5
 SyslogIdentifier=ticketforge
 
-# Hardening
-PrivateTmp=true
+# Hardening (relaxed — ProtectSystem=strict causes NAMESPACE errors on some droplets)
 NoNewPrivileges=true
-ProtectSystem=strict
-ReadWritePaths=/opt/ticketforge/app/static /opt/ticketforge/static /opt/ticketforge/instance /var/log/ticketforge
 
 [Install]
 WantedBy=multi-user.target
