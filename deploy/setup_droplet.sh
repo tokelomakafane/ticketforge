@@ -31,7 +31,7 @@ DOMAIN_OR_IP="${1:-$(curl -s ifconfig.me)}"   # pass domain as $1 or auto-detect
 DB_NAME="ticketforge_db"
 DB_USER="ticketforge"
 DB_PASS="${TF_DB_PASS:-$(openssl rand -base64 18)}"
-REPO_URL="https://github.com/RebokileSello/ticketforge.git"
+REPO_URL="https://github.com/tokelomakafane/ticketforge.git"
 BRANCH="main"
 
 echo "============================================="

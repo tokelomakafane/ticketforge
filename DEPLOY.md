@@ -24,7 +24,7 @@ SSH into the droplet as **root** and run:
 
 ```bash
 apt-get update && apt-get install -y git
-git clone https://github.com/RebokileSello/ticketforge.git /opt/ticketforge
+git clone https://github.com/tokelomakafane/ticketforge.git /opt/ticketforge
 chmod +x /opt/ticketforge/deploy/setup_droplet.sh
 bash /opt/ticketforge/deploy/setup_droplet.sh your-domain.com
 ```
